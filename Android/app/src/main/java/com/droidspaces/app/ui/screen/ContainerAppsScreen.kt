@@ -592,8 +592,8 @@ private fun ContainerAppCard(
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
-                        shape = RoundedCornerShape(16.dp),
-                        border = dsMenuBorder()
+                        modifier = Modifier.dsMenuBorder(),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
                         DropdownMenuItem(
                             text = { Text(context.getString(R.string.apps_pin_to_home)) },
