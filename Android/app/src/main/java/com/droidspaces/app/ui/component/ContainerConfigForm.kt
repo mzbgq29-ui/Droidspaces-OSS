@@ -102,6 +102,7 @@ fun ContainerConfigForm(
     val termux = ok("termux")
     val tx11 = termux && ok("termux_x11")
     val anland = ok("anland")
+    val anlandV6 = ok("anland_v6")
     val gpu = state.enableHwAccess || state.enableGpuMode
 
     val isSeccompDisabled = privilegedTags(state.privileged).let { "noseccomp" in it || "full" in it }
@@ -214,12 +215,21 @@ fun ContainerConfigForm(
             title = context.getString(R.string.termux_x11),
             summary = when {
                 !tx11 -> context.getString(R.string.termux_x11_not_installed)
-                state.enableAnland -> context.getString(R.string.anland_replaces_x11)
+                state.enableAnland || state.enableAnlandV6 -> context.getString(R.string.anland_replaces_x11)
                 else -> context.getString(R.string.termux_x11_description)
             },
             checked = state.enableTermuxX11,
-            enabled = tx11 && !state.enableAnland,
-            onCheckedChange = { clearFocus(); onStateChange(state.copy(enableTermuxX11 = it, enableAnland = state.enableAnland && !it)) }
+            enabled = tx11 && !state.enableAnland && !state.enableAnlandV6,
+            onCheckedChange = {
+                clearFocus()
+                onStateChange(
+                    state.copy(
+                        enableTermuxX11 = it,
+                        enableAnland = state.enableAnland && !it,
+                        enableAnlandV6 = state.enableAnlandV6 && !it
+                    )
+                )
+            }
         )
         GroupDivider()
         SwitchItem(
@@ -229,12 +239,46 @@ fun ContainerConfigForm(
                 !anland -> context.getString(R.string.anland_not_installed)
                 !gpu -> context.getString(R.string.anland_needs_gpu)
                 state.enableTermuxX11 -> context.getString(R.string.x11_replaces_anland)
+                state.enableAnlandV6 -> context.getString(R.string.anland_v6_replaces_v5)
                 else -> context.getString(R.string.enable_anland_description)
             },
             checked = state.enableAnland,
-            enabled = anland && gpu && !state.enableTermuxX11,
-            // The two display paths set conflicting services and variables.
-            onCheckedChange = { clearFocus(); onStateChange(state.copy(enableAnland = it, enableTermuxX11 = state.enableTermuxX11 && !it)) }
+            enabled = anland && gpu && !state.enableTermuxX11 && !state.enableAnlandV6,
+            // Display paths set conflicting services and variables.
+            onCheckedChange = {
+                clearFocus()
+                onStateChange(
+                    state.copy(
+                        enableAnland = it,
+                        enableAnlandV6 = state.enableAnlandV6 && !it,
+                        enableTermuxX11 = state.enableTermuxX11 && !it
+                    )
+                )
+            }
+        )
+        GroupDivider()
+        SwitchItem(
+            icon = Icons.Default.DesktopWindows,
+            title = context.getString(R.string.enable_anland_v6),
+            summary = when {
+                !anlandV6 -> context.getString(R.string.anland_v6_not_installed)
+                !gpu -> context.getString(R.string.anland_needs_gpu)
+                state.enableTermuxX11 -> context.getString(R.string.x11_replaces_anland)
+                state.enableAnland -> context.getString(R.string.anland_v5_replaces_v6)
+                else -> context.getString(R.string.enable_anland_v6_description)
+            },
+            checked = state.enableAnlandV6,
+            enabled = anlandV6 && gpu && !state.enableTermuxX11 && !state.enableAnland,
+            onCheckedChange = {
+                clearFocus()
+                onStateChange(
+                    state.copy(
+                        enableAnlandV6 = it,
+                        enableAnland = state.enableAnland && !it,
+                        enableTermuxX11 = state.enableTermuxX11 && !it
+                    )
+                )
+            }
         )
         GroupDivider()
         SwitchItem(

@@ -106,7 +106,8 @@ struct ds_config {
   int virgl;               /* --virgl (Android only) */
   char *virgl_extra_flags; /* --virgl-flags "..." (heap, NULL if unset) */
   int pulseaudio;          /* --pulse-audio (Android only) */
-  int anland;              /* --anland: embed anland display daemon (Android) */
+  int anland;              /* --anland: embed anland 5.x display daemon (Android) */
+  int anland_v6;           /* --anland-v6: bridge Anland v6 runtime dir -> /run/anland (Android) */
   int volatile_mode;       /* --volatile */
   int disable_ipv6;        /* --disable-ipv6 */
   int android_storage;     /* --enable-android-storage */

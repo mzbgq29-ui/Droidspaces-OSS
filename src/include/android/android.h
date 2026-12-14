@@ -46,10 +46,16 @@ void android_optimizations(int enable);
 void android_remount_data_suid(void);
 int android_setup_storage(const char *rootfs_path);
 
+/* Anland v6 (Anland Next) paths (Android only) */
+#define DS_ANLAND_V6_DEFAULT_DIR "/data/local/tmp/awl"
+#define DS_ANLAND_V6_CONFIG_PATH "/data/adb/modules/anland-awl/config.json"
+#define DS_ANLAND_V6_CONTAINER_DIR "/run/anland"
+
 /* anland/anland.c */
 int ds_anland_daemon_start(struct ds_config *cfg);
 void ds_anland_daemon_stop(struct ds_config *cfg);
 int ds_setup_anland_socket(struct ds_config *cfg);
+int ds_setup_anland_v6_socket(struct ds_config *cfg);
 void ds_anland_load_sock(struct ds_config *cfg);
 
 /* firmware.c */

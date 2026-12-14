@@ -17,6 +17,7 @@ struct ds_status {
   char ip[256];          /* non-loopback IPv4 addresses, comma separated */
   char ip6[512];         /* global and ULA IPv6 addresses, comma separated */
   char anland_sock[108]; /* host socket of the anland daemon, or "" */
+  int anland_v6;         /* booted with Anland v6 (/run/anland) */
   int x11;               /* booted with Termux:X11 */
   long uptime_sec;
   long ram_used_kb;

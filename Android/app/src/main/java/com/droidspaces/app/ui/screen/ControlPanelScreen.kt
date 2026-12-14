@@ -111,10 +111,12 @@ fun ControlPanelScreen(
                     ) {
                         entries.forEach { entry ->
                             val container = entry.item
-                            // The heartbeat reports the broker's socket or x11 only for a container
+                            // The heartbeat reports the broker's socket, anland_v6, or x11 only for a container
                             // booted with that display, so it gates the pill, not the saved config.
                             val anlandSock = containerUsageMap[container.name]?.anlandSocket
+                            val anlandV6 = containerUsageMap[container.name]?.anlandV6 == true
                             val (displayLabel, displayIcon) = when {
+                                anlandV6 -> context.getString(R.string.anland_v6_option) to rememberVectorPainter(Icons.Default.DesktopWindows)
                                 anlandSock != null -> context.getString(R.string.anland_option) to rememberVectorPainter(Icons.Default.DesktopWindows)
                                 containerUsageMap[container.name]?.x11 == true -> context.getString(R.string.termux_x11_option) to painterResource(R.drawable.ic_x11)
                                 else -> null to null
@@ -133,7 +135,10 @@ fun ControlPanelScreen(
                                         displayLabel = displayLabel,
                                         displayIcon = displayIcon,
                                         onLaunchDisplay = {
-                                            if (anlandSock != null) {
+                                            if (anlandV6) {
+                                                if (!AnlandUtils.launchV6(context))
+                                                    scope.showError(snackbarHostState, context.getString(R.string.anland_v6_not_installed))
+                                            } else if (anlandSock != null) {
                                                 if (!AnlandUtils.launchWindow(context, container.name, anlandSock))
                                                     scope.showError(snackbarHostState, context.getString(R.string.anland_not_installed))
                                             } else if (!TermuxX11Utils.launch(context))

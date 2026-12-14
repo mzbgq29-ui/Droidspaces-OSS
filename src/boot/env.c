@@ -85,6 +85,8 @@ void ds_env_boot_setup(struct ds_config *cfg) {
     setenv("GALLIUM_DRIVER", "virpipe", 1);
   if (is_android() && cfg->pulseaudio)
     setenv("PULSE_SERVER", "unix:" DS_PULSE_SOCKET, 1);
+  if (is_android() && cfg->anland_v6)
+    setenv("ANLAND_RUNTIME_DIR", DS_ANLAND_V6_CONTAINER_DIR, 1);
 }
 
 void ds_env_save(const char *path, struct ds_config *cfg) {
@@ -120,6 +122,8 @@ void ds_env_save(const char *path, struct ds_config *cfg) {
     fprintf(f, "export GALLIUM_DRIVER='virpipe'\n");
   if (is_android() && cfg->pulseaudio)
     fprintf(f, "export PULSE_SERVER='unix:" DS_PULSE_SOCKET "'\n");
+  if (is_android() && cfg->anland_v6)
+    fprintf(f, "export ANLAND_RUNTIME_DIR='" DS_ANLAND_V6_CONTAINER_DIR "'\n");
   if (ds_mount_api_shim_wanted(cfg))
     fprintf(f, "export LIBMOUNT_FORCE_MOUNT2='always'\n");
 

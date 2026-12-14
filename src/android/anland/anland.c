@@ -199,3 +199,88 @@ int ds_setup_anland_socket(struct ds_config *cfg) {
   ds_log("[Anland] display socket bind-mounted to /run/display.sock");
   return 0;
 }
+
+/* Read optional "runtime_dir" from Anland v6's module config.json under
+ * /.old_root, falling back to DS_ANLAND_V6_DEFAULT_DIR (/data/local/tmp/awl). */
+static void anland_v6_read_runtime_dir(char *out, size_t out_size) {
+  safe_strncpy(out, DS_ANLAND_V6_DEFAULT_DIR, out_size);
+
+  char cfg_path[PATH_MAX];
+  snprintf(cfg_path, sizeof(cfg_path), "/.old_root%s", DS_ANLAND_V6_CONFIG_PATH);
+  char buf[4096];
+  if (read_file(cfg_path, buf, sizeof(buf)) < 0)
+    return;
+
+  const char *key = strstr(buf, "\"runtime_dir\"");
+  if (!key)
+    return;
+  const char *p = strchr(key + 13, ':');
+  if (!p)
+    return;
+  p++;
+  while (*p && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n'))
+    p++;
+  if (*p != '"')
+    return;
+  p++;
+
+  char dir[PATH_MAX];
+  size_t i = 0;
+  while (*p && *p != '"' && i + 1 < sizeof(dir)) {
+    if (*p == '\\' && p[1])
+      p++;
+    dir[i++] = *p++;
+  }
+  dir[i] = '\0';
+
+  if (dir[0] == '/' && i > 1 && i < 200 && !strstr(dir, ".."))
+    safe_strncpy(out, dir, out_size);
+}
+
+int ds_setup_anland_v6_socket(struct ds_config *cfg) {
+  if (!cfg || !cfg->anland_v6 || !is_android())
+    return 0;
+
+  /* If a custom bind mount already mounted /run/anland, keep it intact. */
+  if (is_mountpoint(DS_ANLAND_V6_CONTAINER_DIR)) {
+    ds_log("[Anland v6] %s already mounted - skipping automatic bind mount",
+           DS_ANLAND_V6_CONTAINER_DIR);
+    return 0;
+  }
+
+  char host_dir[PATH_MAX];
+  anland_v6_read_runtime_dir(host_dir, sizeof(host_dir));
+
+  char src[PATH_MAX + 32];
+  snprintf(src, sizeof(src), "/.old_root%s", host_dir);
+
+  struct stat st;
+  if (lstat(src, &st) != 0) {
+    if (errno == ENOENT && strcmp(host_dir, DS_ANLAND_V6_DEFAULT_DIR) == 0) {
+      if (mkdir(src, 0777) == 0)
+        chmod(src, 0777);
+    }
+    if (lstat(src, &st) != 0) {
+      ds_warn("[Anland v6] host runtime dir not found at %s (is anland-awl "
+              "module installed?) - skipping bind mount",
+              host_dir);
+      return 0;
+    }
+  }
+
+  if (!S_ISDIR(st.st_mode)) {
+    ds_warn("[Anland v6] refusing to bind-mount non-directory %s", host_dir);
+    return 0;
+  }
+
+  mkdir_p(DS_ANLAND_V6_CONTAINER_DIR, 0755);
+  if (mount(src, DS_ANLAND_V6_CONTAINER_DIR, NULL, MS_BIND, NULL) != 0) {
+    ds_warn("[Anland v6] failed to bind-mount %s to %s: %s", host_dir,
+            DS_ANLAND_V6_CONTAINER_DIR, strerror(errno));
+    return 0;
+  }
+
+  ds_log("[Anland v6] runtime dir %s bind-mounted to %s", host_dir,
+         DS_ANLAND_V6_CONTAINER_DIR);
+  return 0;
+}

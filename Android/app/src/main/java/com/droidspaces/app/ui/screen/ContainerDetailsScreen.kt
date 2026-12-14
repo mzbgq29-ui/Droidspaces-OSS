@@ -252,6 +252,20 @@ fun ContainerDetailsScreen(
                 )
             }
 
+            if (osInfo?.anlandV6 == true) {
+                item(key = "anland_v6_${container.name}") {
+                    DisplayAppCard(
+                        icon = rememberVectorPainter(Icons.Default.DesktopWindows),
+                        title = context.getString(R.string.anland_v6_option),
+                        description = context.getString(R.string.enable_anland_v6_description),
+                        onLaunch = {
+                            if (!AnlandUtils.launchV6(context))
+                                scope.showError(snackbarHostState, context.getString(R.string.anland_v6_not_installed))
+                        }
+                    )
+                }
+            }
+
             osInfo?.anlandSocket?.let { socketPath ->
                 item(key = "anland_${container.name}") {
                     DisplayAppCard(

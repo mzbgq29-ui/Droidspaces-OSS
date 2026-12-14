@@ -110,6 +110,7 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
     safe_strncpy(st.hostname, cfg->hostname, sizeof(st.hostname));
     ds_anland_load_sock(cfg);
     safe_strncpy(st.anland_sock, cfg->anland_sock, sizeof(st.anland_sock));
+    st.anland_v6 = cfg->anland_v6;
     st.x11 = cfg->x11;
     long ram_total = ds_collect_status(&st, 1);
 
@@ -346,6 +347,10 @@ int show_info(struct ds_config *cfg, int trust_cfg_pid) {
     /* 9b. Anland */
     if (is_android() && cfg->anland) {
       printf("  Anland: enabled\n");
+      feat_count++;
+    }
+    if (is_android() && cfg->anland_v6) {
+      printf("  Anland v6: enabled\n");
       feat_count++;
     }
 

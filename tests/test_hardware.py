@@ -74,15 +74,15 @@ class AndroidOnlyFlags(DsTest):
     def test_android_flags_warn_and_are_skipped_on_linux(self):
         c = self.container("android", start=False)
         p = c.start("--enable-android-storage", "--tx11-flags=-xstartup", "--virgl", "--virgl-flags=-v",
-                    "--pulse-audio", "--anland")
+                    "--pulse-audio", "--anland", "--anland-v6")
         out = p.stdout + p.stderr
         self.assertIn("--enable-android-storage is only supported on Android hosts", out)
-        for flag in ("--tx11-flags", "--virgl", "--pulse-audio", "--anland"):
+        for flag in ("--tx11-flags", "--virgl", "--pulse-audio", "--anland", "--anland-v6"):
             self.assertIn(f"{flag} is only applicable on Android. Skipping.", out)
         self.assertIsNotNone(c.pid())
         self.assertEqual(c.sh("[ -d /sdcard ] || echo none"), "none")
         saved = c.saved_config()
-        for key in ("enable_virgl", "enable_pulseaudio", "enable_anland", "tx11_extra_flags"):
+        for key in ("enable_virgl", "enable_pulseaudio", "enable_anland", "enable_anland_v6", "tx11_extra_flags"):
             self.assertNotIn(key, saved, f"{key} must not be saved on Linux")
 
     def test_android_storage_short_flag(self):

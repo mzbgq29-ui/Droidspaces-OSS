@@ -89,8 +89,10 @@ void print_usage(void) {
       "--hw-access\n"
       "      --gpu                 Enable GPU acceleration nodes\n"
       "  -X, --x11                 Bridge host X11 display into the container\n"
-      "      --anland              Embed the anland display daemon "
+      "      --anland              Embed the anland 5.x display daemon "
       "(Android)\n"
+      "      --anland-v6           Bridge Anland v6 runtime dir into "
+      "/run/anland (Android)\n"
       "      --virgl               Configure VirGL 3D acceleration support\n"
       "      --pulse-audio         Configure PulseAudio sound server "
       "support\n\n");
