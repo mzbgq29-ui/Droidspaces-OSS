@@ -82,7 +82,14 @@ jobs:
       run: |
         VERSION=$(grep "DS_VERSION" src/include/droidspaces.h | awk '{print $3}' | tr -d '"')
         if [ -n "$TAG" ]; then
-          [ "$TAG" = "v$VERSION" ] || { echo "Tag $TAG is not v$VERSION, the DS_VERSION (run make bump NEW=x.y.z, or fix the tag)"; exit 1; }
+          if [ "${{ github.repository }}" = "ravindu644/Droidspaces-OSS" ]; then
+            [ "$TAG" = "v$VERSION" ] || { echo "Tag $TAG is not v$VERSION, the DS_VERSION (run make bump NEW=x.y.z, or fix the tag)"; exit 1; }
+          else
+            case "$TAG" in
+              "v${VERSION}"*) ;;
+              *) echo "Tag $TAG must start with v$VERSION"; exit 1 ;;
+            esac
+          fi
           TAGGED=$(git rev-parse -q --verify "refs/tags/${TAG}^{commit}" || true)
           [ -z "$TAGGED" ] || [ "$TAGGED" = "$(git rev-parse HEAD)" ] || { echo "Tag $TAG already exists on another commit: run this from the tag"; exit 1; }
         fi
@@ -111,7 +118,7 @@ jobs:
       run: |
         if [ -n "$RELEASE_KEYSTORE" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
           echo "$RELEASE_KEYSTORE" | base64 -d > droidspaces.keystore
-        elif [ -n "$TAG" ]; then
+        elif [ -n "$TAG" ] && [ "${{ github.repository }}" = "ravindu644/Droidspaces-OSS" ]; then
           echo "Releases are signed with the release key: set RELEASE_KEYSTORE and KEYSTORE_PASSWORD"; exit 1
         fi
 
