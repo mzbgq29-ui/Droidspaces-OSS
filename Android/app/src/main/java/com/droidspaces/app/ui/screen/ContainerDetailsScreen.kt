@@ -58,7 +58,8 @@ fun ContainerDetailsScreen(
     container: ContainerInfo,
     onNavigateBack: () -> Unit,
     onNavigateToServices: (InitSystem) -> Unit = {},
-    onNavigateToTerminal: () -> Unit = {}
+    onNavigateToTerminal: () -> Unit = {},
+    onNavigateToApps: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -249,6 +250,17 @@ fun ContainerDetailsScreen(
                 TerminalCard(
                     containerName = container.name,
                     onOpenTerminal = onNavigateToTerminal
+                )
+            }
+
+            item(key = "apps_${container.name}") {
+                DetailCard(
+                    icon = rememberVectorPainter(Icons.Default.Apps),
+                    title = context.getString(R.string.apps_title),
+                    description = context.getString(R.string.apps_card_description),
+                    action = {
+                        CardButton(context.getString(R.string.manage), onClick = onNavigateToApps)
+                    }
                 )
             }
 

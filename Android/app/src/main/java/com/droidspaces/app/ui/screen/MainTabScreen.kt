@@ -76,6 +76,7 @@ fun MainTabScreen(
     onNavigateToEditContainer: (String) -> Unit = {},
     onNavigateToContainerDetails: (String) -> Unit = {},
     onNavigateToTerminal: (String) -> Unit = {},
+    onNavigateToApps: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -323,6 +324,7 @@ fun MainTabScreen(
                                 containerViewModel = containerViewModel,
                                 onNavigateToContainerDetails = onNavigateToContainerDetails,
                                 onNavigateToTerminal = onNavigateToTerminal,
+                                onNavigateToApps = onNavigateToApps,
                                 bottomBarInset = bottomBarHeight
                             )
                         }

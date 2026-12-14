@@ -42,6 +42,7 @@ import com.droidspaces.app.ui.screen.OverrideEditorScreen
 import com.droidspaces.app.ui.screen.ProcdScreen
 import com.droidspaces.app.ui.screen.OpenRCScreen
 import com.droidspaces.app.ui.screen.RunitScreen
+import com.droidspaces.app.ui.screen.ContainerAppsScreen
 import com.droidspaces.app.ui.screen.ContainerTerminalScreen
 import com.droidspaces.app.ui.viewmodel.ContainerInstallationViewModel
 import com.droidspaces.app.ui.viewmodel.ContainerViewModel
@@ -122,6 +123,10 @@ sealed class Screen(val route: String) {
 
     data object Terminal : Screen("terminal/{containerName}") {
         fun createRoute(containerName: String) = "terminal/${Uri.encode(containerName)}"
+    }
+
+    data object ContainerApps : Screen("container_apps/{containerName}") {
+        fun createRoute(containerName: String) = "container_apps/${Uri.encode(containerName)}"
     }
 }
 
@@ -338,6 +343,9 @@ fun DroidspacesNavigation(
                 },
                 onNavigateToTerminal = { containerName ->
                     navController.navigate(Screen.Terminal.createRoute(containerName))
+                },
+                onNavigateToApps = { containerName ->
+                    navController.navigate(Screen.ContainerApps.createRoute(containerName))
                 }
             )
         }
@@ -590,6 +598,9 @@ fun DroidspacesNavigation(
                     },
                     onNavigateToTerminal = {
                         navController.navigate(Screen.Terminal.createRoute(containerName))
+                    },
+                    onNavigateToApps = {
+                        navController.navigate(Screen.ContainerApps.createRoute(containerName))
                     }
                 )
             } ?: LaunchedEffect(Unit) {
@@ -672,6 +683,14 @@ fun DroidspacesNavigation(
                     navController.popBackStack()
                     sharedContainerViewModel.refresh()
                 }
+            )
+        }
+
+        composable(Screen.ContainerApps.route) { backStackEntry ->
+            val containerName = backStackEntry.arguments?.getString("containerName") ?: ""
+            ContainerAppsScreen(
+                containerName = containerName,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
     }

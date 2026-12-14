@@ -49,6 +49,7 @@ fun ControlPanelScreen(
     containerViewModel: ContainerViewModel,
     onNavigateToContainerDetails: (String) -> Unit = {},
     onNavigateToTerminal: (String) -> Unit = {},
+    onNavigateToApps: (String) -> Unit = {},
     bottomBarInset: Dp = 0.dp,
 ) {
     val context = LocalContext.current
@@ -116,7 +117,7 @@ fun ControlPanelScreen(
                             val anlandSock = containerUsageMap[container.name]?.anlandSocket
                             val anlandV6 = containerUsageMap[container.name]?.anlandV6 == true
                             val (displayLabel, displayIcon) = when {
-                                anlandV6 -> context.getString(R.string.anland_v6_option) to rememberVectorPainter(Icons.Default.DesktopWindows)
+                                anlandV6 -> context.getString(R.string.apps_pill) to rememberVectorPainter(Icons.Default.Apps)
                                 anlandSock != null -> context.getString(R.string.anland_option) to rememberVectorPainter(Icons.Default.DesktopWindows)
                                 containerUsageMap[container.name]?.x11 == true -> context.getString(R.string.termux_x11_option) to painterResource(R.drawable.ic_x11)
                                 else -> null to null
@@ -136,8 +137,7 @@ fun ControlPanelScreen(
                                         displayIcon = displayIcon,
                                         onLaunchDisplay = {
                                             if (anlandV6) {
-                                                if (!AnlandUtils.launchV6(context))
-                                                    scope.showError(snackbarHostState, context.getString(R.string.anland_v6_not_installed))
+                                                onNavigateToApps(container.name)
                                             } else if (anlandSock != null) {
                                                 if (!AnlandUtils.launchWindow(context, container.name, anlandSock))
                                                     scope.showError(snackbarHostState, context.getString(R.string.anland_not_installed))
